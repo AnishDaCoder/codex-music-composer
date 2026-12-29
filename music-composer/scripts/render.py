@@ -1,10 +1,11 @@
 """Render an editable JSON arrangement. Times are quarter notes."""
-import argparse, json, math, random, re
+import argparse, json, math, random, re, shutil
 from pathlib import Path
 import numpy as np
 import mido, pretty_midi, tinysoundfont, soundfile as sf, pyloudnorm
 import music21 as m
 from musicianship import validate, performance, expression
+from schema import require
 
 RATE, PPQ = 44100, 960
 BANK = Path(pretty_midi.__file__).with_name("TimGM6mb.sf2")
@@ -121,8 +122,15 @@ def arrange(d, out):
     return parts, sorted(set(warnings))
 
 def render(d,out,bank,revise=True):
+    require(d)
     lanes=validate(d)
     out.mkdir(parents=True,exist_ok=False)
+    try: return produce(d,out,bank,revise,lanes)
+    except BaseException:
+        shutil.rmtree(out)
+        raise
+
+def produce(d,out,bank,revise,lanes):
     parts,warnings=arrange(d,out)
     frame=lambda tick: round(tick*RATE*mido.bpm2tempo(d['bpm'])/1e6/PPQ)
     n=frame(max(x[-1][-1][0] for x in parts))+round(d.get('tail',2)*RATE)

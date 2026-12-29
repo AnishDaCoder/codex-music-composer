@@ -6,7 +6,7 @@ Compose original music across genres with editable MIDI, MusicXML, WAV stems and
 
 Copy this repository's URL from your browser. Paste it into Codex with this request, replacing the bracketed text.
 
-> Use $skill-installer to install the music-composer folder from [repository URL]. Review the scripts and requirements, then set up the local Python environment using references/local.md and run both bundled test suites.
+> Use $skill-installer to install the music-composer folder from [repository URL]. Review the scripts and requirements, then set up the local Python environment using references/local.md and run all bundled test suites.
 
 Alternatively, choose **Code → Download ZIP**, extract it, and copy the whole music-composer folder into the skills directory under your Codex home (by default ~/.codex/skills). See [local setup](music-composer/references/local.md) for dependency installation and testing.
 

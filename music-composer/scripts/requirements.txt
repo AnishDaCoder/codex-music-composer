@@ -1,3 +1,5 @@
+# Install with --no-deps. This is the complete pinned set except pyaudio, which
+# tinysoundfont declares but imports only for live playback.
 certifi==2026.11.20
 cffi==2.1.1
 chardet==7.8.0
@@ -19,7 +21,6 @@ numpy==2.6.0
 packaging==26.4
 pillow==13.0.0
 pretty-midi==0.2.11.post0
-pyaudio==0.2.14
 pycparser==3.12
 pyloudnorm==0.2.0
 pyparsing==3.3.4

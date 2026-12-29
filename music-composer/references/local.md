@@ -9,7 +9,7 @@ $skill="$HOME/.codex/skills/music-composer"
 $envDir="$HOME/.venvs/music-composer"
 py -3.12 -m venv $envDir
 $py="$envDir/Scripts/python.exe"
-& $py -m pip install -r "$skill/scripts/requirements.txt"
+& $py -m pip install --no-deps -r "$skill/scripts/requirements.txt"
 & $py "$skill/scripts/test_quality.py"
 & $py "$skill/scripts/test_musicianship.py"
 & $py "$skill/scripts/render.py" list
@@ -17,7 +17,22 @@ $py="$envDir/Scripts/python.exe"
 # & $py "$skill/scripts/render.py" work/piece.json work/take1
 ```
 
-For macOS or Linux use python3.12 -m venv "$HOME/.venvs/music-composer" and the bin/python executable in that environment. Use the same pip and script arguments without the PowerShell call operator. Native audio packages may require PortAudio development files. First setup needs package access. After installation local rendering is offline. The default bank is TimGM6mb from pretty_midi. Supply --bank PATH for a trusted compatible GM SF2. Check the preset list. For missing timbres use authorized sample libraries or disclose substitutions. Preserve license terms.
+macOS or Linux with Python 3.12
+
+```bash
+skill="$HOME/.codex/skills/music-composer"
+envDir="$HOME/.venvs/music-composer"
+python3.12 -m venv "$envDir"
+py="$envDir/bin/python"
+"$py" -m pip install --no-deps -r "$skill/scripts/requirements.txt"
+"$py" "$skill/scripts/test_quality.py"
+"$py" "$skill/scripts/test_musicianship.py"
+"$py" "$skill/scripts/render.py" list
+# After writing an arrangement, render to a new directory
+# "$py" "$skill/scripts/render.py" work/piece.json work/take1
+```
+
+Keep --no-deps. The requirements file pins every package needed and omits pyaudio, which is only for live playback and needs PortAudio headers to build on Linux. A pip check warning about the missing pyaudio is expected. First setup needs package access. After installation local rendering is offline. The default bank is TimGM6mb from pretty_midi. Supply --bank PATH for a trusted compatible GM SF2. Check the preset list. For missing timbres use authorized sample libraries or disclose substitutions. Preserve license terms.
 
 ## Arrangement contract
 

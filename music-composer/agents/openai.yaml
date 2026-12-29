@@ -1,0 +1,4 @@
+interface:
+  display_name: "Music Composer"
+  short_description: "Compose across genres with playable parts and stems"
+  default_prompt: "Use $music-composer to write an original chamber piece with a changing melody and editable score."

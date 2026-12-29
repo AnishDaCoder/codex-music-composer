@@ -1,0 +1,52 @@
+# Local production
+
+Work in a writable project directory. Use the installed skill directory as $skill. Adjust it for a custom Codex home or a downloaded folder. Review the scripts and dependencies first. Create an isolated environment once outside the repository. Reuse it for later renders.
+
+Windows PowerShell with Python 3.12
+
+```powershell
+$skill="$HOME/.codex/skills/music-composer"
+$envDir="$HOME/.venvs/music-composer"
+py -3.12 -m venv $envDir
+$py="$envDir/Scripts/python.exe"
+& $py -m pip install -r "$skill/scripts/requirements.txt"
+& $py "$skill/scripts/test_quality.py"
+& $py "$skill/scripts/test_musicianship.py"
+& $py "$skill/scripts/render.py" list
+ # After writing an arrangement, render to a new directory
+# & $py "$skill/scripts/render.py" work/piece.json work/take1
+```
+
+For macOS or Linux use python3.12 -m venv "$HOME/.venvs/music-composer" and the bin/python executable in that environment. Use the same pip and script arguments without the PowerShell call operator. Native audio packages may require PortAudio development files. First setup needs package access. After installation local rendering is offline. The default bank is TimGM6mb from pretty_midi. Supply --bank PATH for a trusted compatible GM SF2. Check the preset list. For missing timbres use authorized sample libraries or disclose substitutions. Preserve license terms.
+
+## Arrangement contract
+
+```json
+{"title":"Glass","bpm":86,"meter":"3/4","fifths":1,"seed":5,"tail":2,
+ "tracks":[{"name":"Flute","role":"lead","program":73,"db":-2,"pan":72,"gate":0.91,
+ "jitter":6,"vary":3,"notes":[[0,1,"B4",72],[1,0.5,74,79,8],[1.5,1.5,69,61]]}]}
+```
+
+Generate JSON programmatically for substantial music. Each event is [onset, written duration, concert MIDI note or name, velocity, optional signed delay in ms]. Use quarter notes from zero even in compound meter. A 6/8 bar lasts 3 quarters. BPM counts quarters. Use clean fractions for notation. Align chord tones and apply separate delays for strums. Use separate parts for independent voices with overlapping rhythms. Use zero-based GM programs 0–127, up to 15 pitched tracks plus one program "drums" with GM hit numbers. Use equal written durations for simultaneous kit hits. Pan 0–127 defaults to 64. Jitter defaults to 10 ms (bound 5–15), vary defaults to 2 velocity units (bound 1–5). Deliberate event delays are additive. Gate scales sounding duration. Key fifths run from -7 to 7. One meter and tempo per render. For tempo maps, bends, additional CC curves, pedal or changing meters adapt a working copy of the script, keeping timing consistent across stems and MIDI.
+
+Output must be a new folder. The 44.1 kHz stereo float stems share gain and timeline. Sum at unity to reproduce the 24-bit mix before rounding. Track db affects audio only. Master gain aims at lufs (default -16) with a 0.83 sample peak ceiling. Inspect report.json and recheck compressed audio. Change tail in seconds for decays. For a precise loop render three connected passes and extract the middle cycle at sample boundaries from every stem and mix. Audition repeated joins. Use WAV for seamless looping.
+
+The MusicXML is a concert-pitch working score. Check spelling, ties, percussion positions, rests and staff splits before printing. For PDF use an available notation editor and inspect pages. For long sessions render in sections with overlap and a common gain reference. Avoid independently normalizing adjoining cues.
+
+## Strict symbolic inputs
+
+Add role to older JSON before rendering. Pitched roles are bass, chords, pad, lead, or other. Other requires lane, e.g. "lane":["C3","E5"]. A custom lane replaces the role bounds. Use solo false for polyphonic sections of normally monophonic instruments. Mark ghosts with "ghost_beats":[1.5] or "ghost_notes":[[1.5,38]] for one specific MIDI key. Use locked true only for a fixed part. It preserves written velocity and delay and disables generated CC11. Lane and harmony validation still apply.
+
+For chord and pad tracks supply a top-level music21 key ("C" major or "a" minor) and harmony pairs [quarter-note onset, Roman numeral]. Split sustained chords at changes, and put nonchord ornaments in a separate melodic voice. Use the same plan across instruments. For example:
+
+```json
+{"bpm":104,"key":"C","harmony":[[0,"I"],[4,"IV"],[8,"V7"],[12,"I"]],
+ "tracks":[{"name":"Strings","program":48,"role":"pad","notes":[
+ [0,4,52,70],[0,4,55,70],[0,4,60,70],
+ [4,4,53,70],[4,4,57,70],[4,4,60,70],
+ [8,4,53,75],[8,4,55,75],[8,4,59,75],[8,4,62,75],
+ [12,4,52,66],[12,4,55,66],[12,4,60,66]]}]}
+```
+
+The validator checks chord attacks against the plan, applies common-tone and movement checks within a part, and groups single-note arpeggios per planned change. It screens dominant backtracking and applied chord targets. Manually verify melody resolution, bass function, cross-part voicings, mixed textures and cadences. Inspect quality.json lanes and performance.mid. Uniform-velocity warnings from the source review describe the written input. Check the performed velocity curve before accepting an additional revision.
+

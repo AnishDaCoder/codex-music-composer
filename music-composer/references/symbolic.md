@@ -1,6 +1,6 @@
 # Mandatory rules for symbolic music
 
-Apply these rules to every newly composed symbolic part, including code, MIDI and DAW exports. Use [the local contract](local.md) and scripts/musicianship.py through render.py. With another sequencer implement equivalent validation and inspect exported events. Preserve explicitly fixed user material. Correct failed checks in the arrangement before delivery.
+Apply these rules to every newly composed symbolic part, including code, MIDI and DAW exports. Use [the local contract](local.md) and check each arrangement with scripts/validate.py before render.py. With another sequencer implement equivalent validation and inspect exported events. Preserve explicitly fixed user material. Correct failed checks in the arrangement before delivery.
 
 ## Humanization and groove
 
@@ -12,6 +12,6 @@ Assign every pitched track a role and enforce its concert-pitch lane before rend
 
 ## Functional harmony
 
-Plan the key, Roman numerals and harmonic rhythm before writing pitched accompaniment. Give every change a tonal purpose. Establish tonic, prepare dominant tension and resolve it to tonic or an intentional deceptive destination. Resolve applied dominants to their targets. For suspended or passing dissonances document and check the resolution. Avoid independent random chord choices. Check bass against planned inversions and melody against guide tones.
+Plan the key, Roman numerals and harmonic rhythm before writing pitched accompaniment. Give every change a tonal purpose. Establish tonic, prepare dominant tension and resolve it to tonic or an intentional deceptive destination. For blues, rock or modal writing that moves otherwise, set harmony_style to flexible and state the choice. Resolve applied dominants to their targets. For suspended or passing dissonances document and check the resolution. Avoid independent random chord choices. Check bass against planned inversions and melody against guide tones.
 
 Keep shared chord tones at the same pitch, favor stepwise motion in other voices and avoid voice crossing. Reject unsupported chord tones, large jumps and a third consecutive distinct root-position triad. Use inversions, seventh chords, suspensions or open voicings that serve the line. Review the entire progression by ear, including broken chords and handoffs across instruments.

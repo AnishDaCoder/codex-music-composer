@@ -12,8 +12,10 @@ $py="$envDir/Scripts/python.exe"
 & $py -m pip install --no-deps -r "$skill/scripts/requirements.txt"
 & $py "$skill/scripts/test_quality.py"
 & $py "$skill/scripts/test_musicianship.py"
+& $py "$skill/scripts/test_validation.py"
 & $py "$skill/scripts/render.py" list
- # After writing an arrangement, render to a new directory
+ # After writing an arrangement, check it, then render to a new directory
+# & $py "$skill/scripts/validate.py" work/piece.json
 # & $py "$skill/scripts/render.py" work/piece.json work/take1
 ```
 
@@ -27,8 +29,10 @@ py="$envDir/bin/python"
 "$py" -m pip install --no-deps -r "$skill/scripts/requirements.txt"
 "$py" "$skill/scripts/test_quality.py"
 "$py" "$skill/scripts/test_musicianship.py"
+"$py" "$skill/scripts/test_validation.py"
 "$py" "$skill/scripts/render.py" list
-# After writing an arrangement, render to a new directory
+# After writing an arrangement, check it, then render to a new directory
+# "$py" "$skill/scripts/validate.py" work/piece.json
 # "$py" "$skill/scripts/render.py" work/piece.json work/take1
 ```
 
@@ -50,6 +54,8 @@ The MusicXML is a concert-pitch working score. Check spelling, ties, percussion 
 
 ## Strict symbolic inputs
 
+Run scripts/validate.py on the arrangement before rendering. It prints JSON with valid, the failing stage and errors, and exits 1 when invalid. The json stage reports the first syntax error, schema lists every bad field with its path, music reports the first broken musical rule, and export reports rhythms that cannot be written as MIDI and MusicXML. Write triplets as exact fractions or to at least six decimals, since 0.333 fails. Fix and rerun until valid. render.py checks fields and musical rules before creating the output folder and removes the folder if a later step fails. Unknown fields are errors.
+
 Add role to older JSON before rendering. Pitched roles are bass, chords, pad, lead, or other. Other requires lane, e.g. "lane":["C3","E5"]. A custom lane replaces the role bounds. Use solo false for polyphonic sections of normally monophonic instruments. Mark ghosts with "ghost_beats":[1.5] or "ghost_notes":[[1.5,38]] for one specific MIDI key. Use locked true only for a fixed part. It preserves written velocity and delay and disables generated CC11. Lane and harmony validation still apply.
 
 For chord and pad tracks supply a top-level music21 key ("C" major or "a" minor) and harmony pairs [quarter-note onset, Roman numeral]. Split sustained chords at changes, and put nonchord ornaments in a separate melodic voice. Use the same plan across instruments. For example:
@@ -62,6 +68,8 @@ For chord and pad tracks supply a top-level music21 key ("C" major or "a" minor)
  [8,4,53,75],[8,4,55,75],[8,4,59,75],[8,4,62,75],
  [12,4,52,66],[12,4,55,66],[12,4,60,66]]}]}
 ```
+
+By default harmony_style is "functional", which rejects a dominant moving to a predominant or to iii. Set "harmony_style":"flexible" when blues, rock or modal writing calls for V7-IV, bVII-IV or similar motion. It relaxes only that rule. Applied chords must still resolve, and voicing checks still apply. Numerals follow the key, so I7 in C has B natural. Write Ib7 and IVb7 for blues dominant sevenths.
 
 The validator checks chord attacks against the plan, applies common-tone and movement checks within a part, and groups single-note arpeggios per planned change. It screens dominant backtracking and applied chord targets. Manually verify melody resolution, bass function, cross-part voicings, mixed textures and cadences. Inspect quality.json lanes and performance.mid. Uniform-velocity warnings from the source review describe the written input. Check the performed velocity curve before accepting an additional revision.
 

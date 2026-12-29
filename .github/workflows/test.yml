@@ -29,5 +29,7 @@ jobs:
         run: python music-composer/scripts/test_quality.py
       - name: Musicianship tests
         run: python music-composer/scripts/test_musicianship.py
+      - name: Validation tests
+        run: python music-composer/scripts/test_validation.py
       - name: Reference exports
         run: python tests/test_reference.py

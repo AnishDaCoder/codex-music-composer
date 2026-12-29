@@ -5,6 +5,7 @@ import pretty_midi as pm
 import music21 as m
 
 LANES={'bass':(24,48),'chords':(48,67),'pad':(48,67),'lead':(67,84)}
+HARMONY_STYLES=('functional','flexible')
 
 def midi(k):
     return pm.note_name_to_number(k) if isinstance(k,str) else k
@@ -15,6 +16,7 @@ def plan(d):
     if not d.get('key'): raise ValueError('Set key for the Roman numeral plan')
     key=m.key.Key(d['key'])
     if d.setdefault('fifths',key.sharps)!=key.sharps: raise ValueError('Key signature mismatch')
+    functional=d.get('harmony_style','functional')=='functional'
     result=[]
     for beat,figure in changes:
         if (not result and beat!=0) or (result and beat<=result[-1][0]):
@@ -27,7 +29,7 @@ def plan(d):
             if prev.secondaryRomanNumeral:
                 if rn.root().pitchClass!=prev.secondaryRomanNumeral.root().pitchClass:
                     raise ValueError(f'Unresolved applied chord at {beat}')
-            elif result[-1][2]=='D' and (function=='P' or rn.scaleDegree==3):
+            elif functional and result[-1][2]=='D' and (function=='P' or rn.scaleDegree==3):
                 raise ValueError(f'Resolve dominant before predominant at {beat}')
         result.append((beat,rn,function))
     return result

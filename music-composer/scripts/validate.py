@@ -9,7 +9,7 @@ from music21.exceptions21 import Music21Exception
 
 import musicianship
 import schema
-from render import arrange
+from export import arrange
 
 
 def report(source):

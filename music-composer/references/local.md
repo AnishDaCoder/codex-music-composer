@@ -13,6 +13,7 @@ $py="$envDir/Scripts/python.exe"
 & $py "$skill/scripts/test_quality.py"
 & $py "$skill/scripts/test_musicianship.py"
 & $py "$skill/scripts/test_validation.py"
+& $py "$skill/scripts/test_compose.py"
 & $py "$skill/scripts/render.py" list
  # After writing an arrangement, check it, then render to a new directory
 # & $py "$skill/scripts/validate.py" work/piece.json
@@ -30,6 +31,7 @@ py="$envDir/bin/python"
 "$py" "$skill/scripts/test_quality.py"
 "$py" "$skill/scripts/test_musicianship.py"
 "$py" "$skill/scripts/test_validation.py"
+"$py" "$skill/scripts/test_compose.py"
 "$py" "$skill/scripts/render.py" list
 # After writing an arrangement, check it, then render to a new directory
 # "$py" "$skill/scripts/validate.py" work/piece.json
@@ -39,6 +41,8 @@ py="$envDir/bin/python"
 Keep --no-deps. The requirements file pins every package needed and omits pyaudio, which is only for live playback and needs PortAudio headers to build on Linux. A pip check warning about the missing pyaudio is expected. First setup needs package access. After installation local rendering is offline. The default bank is TimGM6mb from pretty_midi. Supply --bank PATH for a trusted compatible GM SF2. Check the preset list. For missing timbres use authorized sample libraries or disclose substitutions. Preserve license terms.
 
 ## Arrangement contract
+
+To draft chords and bass from a chord plan, see [drafting accompaniment](compose.md).
 
 ```json
 {"title":"Glass","bpm":86,"meter":"3/4","fifths":1,"seed":5,"tail":2,

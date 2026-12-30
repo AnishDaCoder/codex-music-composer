@@ -13,7 +13,7 @@ Use scripts/compose.py to turn a chord plan into a draft arrangement with voiced
 ## Sketch
 
 ```json
-{"title":"Harbor waltz","bpm":132,"meter":"3/4","key":"F","seed":8,
+{"title":"Harbor waltz","bpm":132,"meter":"3/4","key":"F","seed":8,"reverb":"room",
  "form":["A","A","B","A"],
  "sections":{
   "A":{"harmony":[["I7",1],["vi7",1],["ii7",1],["V7",1]],"chords":"offbeat","bass":"walk"},
@@ -22,7 +22,7 @@ Use scripts/compose.py to turn a chord plan into a draft arrangement with voiced
  "bass":{"name":"Upright bass","program":32}}
 ```
 
-- bpm, key, form, sections and at least one of chords or bass are required. title, composer, meter, seed, tail, harmony_style and reverb work as in the arrangement contract, except that drafts use room reverb unless the sketch says otherwise.
+- bpm, key, form, sections and at least one of chords or bass are required. title, composer, meter, seed, tail, harmony_style and reverb work as in the arrangement contract. Choose reverb for each piece with [the reverb guide](performance.md#choose-the-reverb).
 - harmony pairs are [Roman numeral, length in bars]. Each section must fill whole bars, and chords change on the eighth-note grid or the written beat unit if finer. In 7/8, split a bar as 4/7 and 3/7, written to six decimals. Write iiø7 for the usual minor-key ii chord, since iio7 is fully diminished.
 - dynamic is the written velocity from 20 to 110, default 72.
 - chords and bass take name, program and optional lane, db, pan and reverb. chords also takes role (chords or pad) and voices (3 or 4). Use 4 voices for seventh chords.

@@ -296,10 +296,9 @@ def compose(sketch):
         raise ValueError('\n'.join(f"{e['path']}: {e['message']}" for e in errors))
     meter = sketch.get('meter', '4/4')
     slots, sections = lay_out(sketch)
-    arrangement = {k: sketch[k] for k in ('title', 'composer', 'bpm', 'key', 'seed', 'tail', 'harmony_style')
+    arrangement = {k: sketch[k] for k in ('title', 'composer', 'bpm', 'key', 'seed', 'tail', 'harmony_style', 'reverb')
                    if k in sketch}
     arrangement['meter'] = meter
-    arrangement['reverb'] = sketch.get('reverb', 'room')
     arrangement['harmony'] = [[plain(s['start']), s['figure']] for i, s in enumerate(slots)
                               if not i or s['figure'] != slots[i - 1]['figure']]
     arrangement['tracks'] = []

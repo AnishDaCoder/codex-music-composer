@@ -111,10 +111,29 @@ def numeral(value):
         return 'must be a Roman numeral such as "ii7", "bVII" or "V7/V"'
 
 
+def swing_grid(value):
+    if is_number(value) and value in (8, 16):
+        return None
+    return 'must be 8 for swung eighths or 16 for swung sixteenths'
+
+
+def pedal(value):
+    if value == 'harmony':
+        return None
+    span = row(('down', number(0)), ('up', number(0)))
+    if not isinstance(value, list) or any(span(item) for item in value):
+        return 'must be "harmony" or a list of [down beat, up beat] pairs'
+    beats = [beat for item in value for beat in item]
+    if beats != sorted(beats) or any(down == up for down, up in value):
+        return 'must have each press before its release, in order, without overlaps'
+
+
 TOP = {
     'title': (text, None), 'composer': (text, None), 'bpm': (number(4, 1000), REQUIRED),
     'meter': (meter, None), 'key': (key, None), 'fifths': (integer(-7, 7), None),
     'seed': (seed, None), 'tail': (number(0), None), 'lufs': (number(-70, 0), None),
+    'tempo': ([row(('beat', number(above=0)), ('bpm', number(4, 1000)), ('ramp', choice('ramp')), optional=1)], None),
+    'swing': (number(.5, .75), None), 'swing_grid': (swing_grid, None),
     'harmony': ([row(('beat', number(0)), ('chord', numeral))], None),
     'harmony_style': (choice(*HARMONY_STYLES), None), 'reverb': (choice('none', 'room', 'hall'), None),
     'tracks': (None, REQUIRED),
@@ -125,6 +144,7 @@ TRACK = {
     'pan': (integer(0, 127), None), 'gate': (number(above=0), None),
     'jitter': (number(5, 15), None), 'vary': (number(1, 5), None),
     'reverb': (number(0, 2), None), 'solo': (flag, None), 'locked': (flag, None), 'ostinato': (flag, None),
+    'swing': (number(.5, .75), None), 'pedal': (pedal, None),
     'ghost_beats': ([number(0)], None),
     'ghost_notes': ([row(('beat', number(0)), ('MIDI key', integer(0, 127)))], None),
     'notes': ([row(('onset', number(0)), ('duration', number(above=0)), ('pitch', pitch),
@@ -169,6 +189,26 @@ def check_attacks(notes, where):
     return errors
 
 
+def check_timing(data):
+    """Check tempo order, and that swung eighths fit the meter. Expects valid fields."""
+    errors = []
+    beats = [change[0] for change in data.get('tempo', [])]
+    if any(b <= a for a, b in zip(beats, beats[1:])):
+        errors.append(dict(path='tempo', message='must use increasing beats'))
+    swung = max([data.get('swing', .5)] + [t.get('swing', .5) for t in data.get('tracks', [])]) > .5
+    if swung and data.get('swing_grid', 8) == 8 and int(data.get('meter', '4/4').split('/')[1]) > 4:
+        errors.append(dict(path='swing', message='needs a meter counted in quarters or halves, or swing_grid 16'))
+    return errors
+
+
+def check_pedal(track, data, where):
+    if track['program'] == 'drums' and track.get('pedal'):
+        return [dict(path=where + '.pedal', message='is not available on drums')]
+    if track.get('pedal') == 'harmony' and not data.get('harmony'):
+        return [dict(path=where + '.pedal', message='needs a harmony plan to follow')]
+    return []
+
+
 def check(data):
     """Return every problem as a dict with a path and a message."""
     errors = check_fields(data, TOP, '')
@@ -182,14 +222,14 @@ def check(data):
         found = check_fields(track, TRACK, where)
         if not found and not track['notes']:
             found.append(dict(path=where + '.notes', message='must contain at least one note'))
-        errors += found or check_attacks(track['notes'], where)
+        errors += found or check_attacks(track['notes'], where) + check_pedal(track, data, where)
     programs = [t.get('program') for t in tracks if isinstance(t, dict)]
     drums = programs.count('drums')
     if drums > 1:
         errors.append(dict(path='tracks', message='must combine kit hits on one "drums" track'))
     if len(programs) - drums > 15:
         errors.append(dict(path='tracks', message='must have at most 15 pitched tracks'))
-    return errors
+    return errors or check_timing(data)
 
 
 def require(data):

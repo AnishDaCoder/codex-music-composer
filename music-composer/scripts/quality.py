@@ -7,6 +7,7 @@ import numpy as np
 import soundfile as sf
 from scipy import signal
 import pyloudnorm as loud
+from playing import Clock
 
 def db(x):
     return round(float(20*np.log10(max(float(x),1e-9))),2)
@@ -164,6 +165,7 @@ def score_review(d):
     findings=[]; edits=[]
     num,den=map(int,d.get('meter','4/4').split('/'))
     bar=4*num/den
+    clock=Clock(d)
     for original,t in zip(d['tracks'],candidate['tracks']):
         p=t['program']
         if p=='drums': continue
@@ -179,7 +181,7 @@ def score_review(d):
             if solo and b<end-.03: findings.append(label+' overlapping solo notes')
             if b>end+.12: breath=b
             end=max(end,b+dur*t.get('gate',1))
-            if solo and (end-breath)*60/d['bpm']>14:
+            if solo and clock.seconds(end)-clock.seconds(breath)>14:
                 findings.append(label+' check breath'); breath=end
             lo=inst.lowestNote; hi=inst.highestNote
             if (lo and k<lo.midi) or (hi and k>hi.midi):

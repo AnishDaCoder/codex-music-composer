@@ -23,6 +23,14 @@ Choose a foreground, a source of movement and a bass or tonal anchor when useful
 - For winds and brass write a singable breath arc. Keep single players monophonic and reserve extremes for short gestures. Check sounding versus written pitch. For voice try singing the vowels through the climax and leave consonant and breathing space.
 - For kit, hand drums and tuned percussion distinguish hands, accents and rebounds. Alternate strokes naturally. Close open hats on the pedal or next closed hit. For regional instruments verify range, ornaments and tuning with suitable sources. A GM substitute may miss essential bends or resonances.
 
+## Shape the performance
+
+Use these only where the style and the instrument call for them. Straight, steady and dry playing is right for much music.
+
+- Swing. Try 0.60 to 0.67 for medium jazz, blues and shuffles, less as the tempo rises, and 0.53 to 0.58 on sixteenths for hip-hop or funk. Keep rock, folk, classical and most electronic music straight unless asked. Swing the whole rhythm section together.
+- Pedal. Suits lyrical piano and vibraphone. Start with "harmony", then write spans where the melody or bass needs a cleaner change. Leave it off for fast, dry, staccato or low dense writing.
+- Tempo. A ritardando of one or two bars into a final cadence, usually to 65 to 85 percent of the tempo, or a small push into a climax. Avoid it in dance music, loops and cues with fixed sync points.
+
 ## Choose the reverb
 
 Decide for each piece instead of adding reverb by habit. Follow the user's request first, then the style, tempo and density. State the choice in the handoff.

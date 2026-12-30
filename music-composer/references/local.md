@@ -15,6 +15,7 @@ $py="$envDir/Scripts/python.exe"
 & $py "$skill/scripts/test_validation.py"
 & $py "$skill/scripts/test_compose.py"
 & $py "$skill/scripts/test_sound.py"
+& $py "$skill/scripts/test_playing.py"
 # Optional: better instruments, a 32 MB download
 # & $py "$skill/scripts/sounds.py"
 & $py "$skill/scripts/render.py" list
@@ -36,6 +37,7 @@ py="$envDir/bin/python"
 "$py" "$skill/scripts/test_validation.py"
 "$py" "$skill/scripts/test_compose.py"
 "$py" "$skill/scripts/test_sound.py"
+"$py" "$skill/scripts/test_playing.py"
 # Optional: better instruments, a 32 MB download
 # "$py" "$skill/scripts/sounds.py"
 "$py" "$skill/scripts/render.py" list
@@ -56,7 +58,18 @@ To draft chords and bass from a chord plan, see [drafting accompaniment](compose
  "jitter":6,"vary":3,"notes":[[0,1,"B4",72],[1,0.5,74,79,8],[1.5,1.5,69,61]]}]}
 ```
 
-Generate JSON programmatically for substantial music. Each event is [onset, written duration, concert MIDI note or name, velocity, optional signed delay in ms]. Use quarter notes from zero even in compound meter. A 6/8 bar lasts 3 quarters. BPM counts quarters. Use clean fractions for notation. Align chord tones and apply separate delays for strums. Use separate parts for independent voices with overlapping rhythms. Use zero-based GM programs 0–127, up to 15 pitched tracks plus one program "drums" with GM hit numbers. Use equal written durations for simultaneous kit hits. Pan 0–127 defaults to 64. Jitter defaults to 10 ms (bound 5–15), vary defaults to 2 velocity units (bound 1–5). Deliberate event delays are additive. Gate scales sounding duration. Key fifths run from -7 to 7. One meter and tempo per render. For tempo maps, bends, additional CC curves, pedal or changing meters adapt a working copy of the scripts folder, keeping timing consistent across stems and MIDI. export.py writes MIDI and MusicXML, synth.py renders stems and the mix, and render.py runs both and the review.
+Generate JSON programmatically for substantial music. Each event is [onset, written duration, concert MIDI note or name, velocity, optional signed delay in ms]. Use quarter notes from zero even in compound meter. A 6/8 bar lasts 3 quarters. BPM counts quarters. Use clean fractions for notation. Align chord tones and apply separate delays for strums. Use separate parts for independent voices with overlapping rhythms. Use zero-based GM programs 0–127, up to 15 pitched tracks plus one program "drums" with GM hit numbers. Use equal written durations for simultaneous kit hits. Pan 0–127 defaults to 64. Jitter defaults to 10 ms (bound 5–15), vary defaults to 2 velocity units (bound 1–5). Deliberate event delays are additive. Gate scales sounding duration. Key fifths run from -7 to 7. One meter per render. For bends, additional CC curves or changing meters adapt a working copy of the scripts folder, keeping timing consistent across stems and MIDI. export.py writes MIDI and MusicXML, synth.py renders stems and the mix, and render.py runs both and the review.
+
+Optional playing controls. Read [the playing guide](performance.md#shape-the-performance) before choosing values. Beats are written quarter notes throughout.
+
+| Field | Where | Value |
+|---|---|---|
+| tempo | top level | Changes after the opening bpm, such as [[28,104],[32,72,"ramp"]]. A ramp moves steadily from the previous change to this one, so place a plain change where a ritardando should begin |
+| swing | top level or track | Share of each pair taken by the first note, from 0.5 (straight) to 0.75. 0.67 is a triplet feel. A track value overrides the piece, and locked tracks stay straight unless they set their own |
+| swing_grid | top level | 8 for swung eighths (default) or 16 for swung sixteenths. Meters counted in eighths need 16 |
+| pedal | pitched track | [[down,up],...] or "harmony" to change the pedal at each chord of the harmony plan |
+
+Write swung rhythms as straight eighths or sixteenths. The score stays readable with a swing marking while the audio and MIDI swing. Triplets and other rhythms off the straight grid are left alone. Tempo changes appear in the score, but pedal marks do not.
 
 Output must be a new folder. While iterating, pass --no-mp3 to skip the MP3 encode, the slowest step on longer pieces, and --no-revision when no score alternative is wanted. Skipping the MP3 leaves the mix, stems, MIDI and score unchanged but omits the MP3 peak warning. Render without --no-mp3 for delivery. The 44.1 kHz stereo float stems share gain and timeline. Sum at unity to reproduce the 24-bit mix before rounding. Track db affects audio only. Set the top-level "reverb" to "none", "room" or "hall" to suit the piece, following [the reverb guide](performance.md#choose-the-reverb). The default is "none". Each track takes an optional reverb amount from 0 to 2, by default 1, or 0.3 for the bass role and 0.5 for drums. The reverb is written as reverb.wav, an extra stem that belongs in the sum, so the instrument stems stay dry. Allow a tail of at least 3 seconds for hall. Master gain aims at lufs (default -16) with a 0.83 sample peak ceiling. Inspect report.json and recheck compressed audio. Change tail in seconds for decays. For a precise loop render three connected passes and extract the middle cycle at sample boundaries from every stem and mix. Audition repeated joins. Use WAV for seamless looping.
 

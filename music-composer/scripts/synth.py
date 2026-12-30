@@ -1,12 +1,14 @@
 """Render performed parts to aligned stems and a leveled stereo mix."""
 import math, re
-from pathlib import Path
 import numpy as np
 import mido, pretty_midi, tinysoundfont, soundfile as sf, pyloudnorm
 from export import PPQ
+from reverb import reverberate
+from sounds import BUNDLED as BANK, trims
 
 RATE = 44100
-BANK = Path(pretty_midi.__file__).with_name("TimGM6mb.sf2")
+# Low parts and kits stay clearer with less reverb.
+SENDS = {'bass': .3, 'drums': .5}
 
 def sampler(bank):
     s = tinysoundfont.Synth(samplerate=RATE)
@@ -19,7 +21,7 @@ def catalog(bank):
     for k in range(35,82):
         print('drum', k, pretty_midi.note_number_to_drum_name(k))
 
-def play(part,bank,frame,n):
+def play(part,bank,frame,n,trim=0):
     t,p,ch,pan,events=part
     s,i=sampler(bank)
     s.program_select(ch,i,0,p,ch==9)
@@ -35,7 +37,7 @@ def play(part,bank,frame,n):
         elif v: s.noteon(ch,k,v)
         else: s.noteoff(ch,k)
         prev=pos
-    audio*=10**(t.get('db',0)/20)
+    audio*=10**((t.get('db',0)+trim)/20)
     if not np.any(audio): raise ValueError('Silent part '+t['name'])
     return audio
 
@@ -56,21 +58,31 @@ def encode(path,mix):
     return float(np.max(np.abs(sf.read(path,dtype='float32')[0])))
 
 def synthesize(d,parts,out,bank,pool,mp3=True):
-    """Write stems and mix.wav, and optionally encode mix.mp3 in the pool.
+    """Write stems, the reverb and mix.wav, and optionally encode mix.mp3 in the pool.
 
     Return a function that waits for the pool and gives measured levels and warnings.
     """
     frame=lambda tick: round(tick*RATE*mido.bpm2tempo(d['bpm'])/1e6/PPQ)
     n=frame(max(x[-1][-1][0] for x in parts))+round(d.get('tail',2)*RATE)
     mix=np.zeros((n,2),np.float32)
+    space=d.get('reverb','none')
+    send=None if space=='none' else np.zeros_like(mix)
+    trim=trims(bank)
     stems=[]
     for j,part in enumerate(parts):
-        audio=play(part,bank,frame,n)
+        t,p,ch,*_=part
+        audio=play(part,bank,frame,n,0 if ch==9 else trim[p])
         mix+=audio
-        path=out/(f'{j+1:02}-'+re.sub(r'[^\w -]','_',part[0]['name'])[:60]+'.wav')
+        if send is not None: send+=audio*t.get('reverb',SENDS.get('drums' if ch==9 else t.get('role'),1))
+        path=out/(f'{j+1:02}-'+re.sub(r'[^\w -]','_',t['name'])[:60]+'.wav')
         # Raw samples hold the place of the stem until the mix gain is known.
         audio.tofile(path)
         stems.append(path)
+    if send is not None and np.any(send):
+        wet=reverberate(send,space,RATE)
+        mix+=wet
+        wet.tofile(out/'reverb.wav')
+        stems.append(out/'reverb.wav')
     meter=pyloudnorm.Meter(RATE)
     level=meter.integrated_loudness(mix)
     peak=float(np.max(np.abs(mix)))

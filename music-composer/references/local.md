@@ -14,6 +14,9 @@ $py="$envDir/Scripts/python.exe"
 & $py "$skill/scripts/test_musicianship.py"
 & $py "$skill/scripts/test_validation.py"
 & $py "$skill/scripts/test_compose.py"
+& $py "$skill/scripts/test_sound.py"
+# Optional: better instruments, a 32 MB download
+# & $py "$skill/scripts/sounds.py"
 & $py "$skill/scripts/render.py" list
  # After writing an arrangement, check it, then render to a new directory
 # & $py "$skill/scripts/validate.py" work/piece.json
@@ -32,13 +35,16 @@ py="$envDir/bin/python"
 "$py" "$skill/scripts/test_musicianship.py"
 "$py" "$skill/scripts/test_validation.py"
 "$py" "$skill/scripts/test_compose.py"
+"$py" "$skill/scripts/test_sound.py"
+# Optional: better instruments, a 32 MB download
+# "$py" "$skill/scripts/sounds.py"
 "$py" "$skill/scripts/render.py" list
 # After writing an arrangement, check it, then render to a new directory
 # "$py" "$skill/scripts/validate.py" work/piece.json
 # "$py" "$skill/scripts/render.py" work/piece.json work/take1
 ```
 
-Keep --no-deps. The requirements file pins every package needed and omits pyaudio, which is only for live playback and needs PortAudio headers to build on Linux. A pip check warning about the missing pyaudio is expected. First setup needs package access. After installation local rendering is offline. The default bank is TimGM6mb from pretty_midi. Supply --bank PATH for a trusted compatible GM SF2. Check the preset list. For missing timbres use authorized sample libraries or disclose substitutions. Preserve license terms.
+Keep --no-deps. The requirements file pins every package needed and omits pyaudio, which is only for live playback and needs PortAudio headers to build on Linux. A pip check warning about the missing pyaudio is expected. First setup needs package access. After installation local rendering is offline. The default bank is TimGM6mb from pretty_midi. Offer to run scripts/sounds.py once for better instruments. It downloads GeneralUser GS from its author's GitHub repository, checks the file, and stores it in the environment, and render.py then uses it by default. Its license allows private and commercial music, but its author cannot confirm the origin of every sample, so tell the user before installing it for commercial work. report.json names the bank used. Supply --bank PATH for a trusted compatible GM SF2, or for the bundled bank when an older piece must sound the same. Check the preset list. For missing timbres use authorized sample libraries or disclose substitutions. Preserve license terms.
 
 ## Arrangement contract
 
@@ -52,7 +58,7 @@ To draft chords and bass from a chord plan, see [drafting accompaniment](compose
 
 Generate JSON programmatically for substantial music. Each event is [onset, written duration, concert MIDI note or name, velocity, optional signed delay in ms]. Use quarter notes from zero even in compound meter. A 6/8 bar lasts 3 quarters. BPM counts quarters. Use clean fractions for notation. Align chord tones and apply separate delays for strums. Use separate parts for independent voices with overlapping rhythms. Use zero-based GM programs 0–127, up to 15 pitched tracks plus one program "drums" with GM hit numbers. Use equal written durations for simultaneous kit hits. Pan 0–127 defaults to 64. Jitter defaults to 10 ms (bound 5–15), vary defaults to 2 velocity units (bound 1–5). Deliberate event delays are additive. Gate scales sounding duration. Key fifths run from -7 to 7. One meter and tempo per render. For tempo maps, bends, additional CC curves, pedal or changing meters adapt a working copy of the scripts folder, keeping timing consistent across stems and MIDI. export.py writes MIDI and MusicXML, synth.py renders stems and the mix, and render.py runs both and the review.
 
-Output must be a new folder. While iterating, pass --no-mp3 to skip the MP3 encode, the slowest step on longer pieces, and --no-revision when no score alternative is wanted. Skipping the MP3 leaves the mix, stems, MIDI and score unchanged but omits the MP3 peak warning. Render without --no-mp3 for delivery. The 44.1 kHz stereo float stems share gain and timeline. Sum at unity to reproduce the 24-bit mix before rounding. Track db affects audio only. Master gain aims at lufs (default -16) with a 0.83 sample peak ceiling. Inspect report.json and recheck compressed audio. Change tail in seconds for decays. For a precise loop render three connected passes and extract the middle cycle at sample boundaries from every stem and mix. Audition repeated joins. Use WAV for seamless looping.
+Output must be a new folder. While iterating, pass --no-mp3 to skip the MP3 encode, the slowest step on longer pieces, and --no-revision when no score alternative is wanted. Skipping the MP3 leaves the mix, stems, MIDI and score unchanged but omits the MP3 peak warning. Render without --no-mp3 for delivery. The 44.1 kHz stereo float stems share gain and timeline. Sum at unity to reproduce the 24-bit mix before rounding. Track db affects audio only. Set the top-level "reverb" to "none", "room" or "hall" to suit the piece, following [the reverb guide](performance.md#choose-the-reverb). The default is "none". Each track takes an optional reverb amount from 0 to 2, by default 1, or 0.3 for the bass role and 0.5 for drums. The reverb is written as reverb.wav, an extra stem that belongs in the sum, so the instrument stems stay dry. Allow a tail of at least 3 seconds for hall. Master gain aims at lufs (default -16) with a 0.83 sample peak ceiling. Inspect report.json and recheck compressed audio. Change tail in seconds for decays. For a precise loop render three connected passes and extract the middle cycle at sample boundaries from every stem and mix. Audition repeated joins. Use WAV for seamless looping.
 
 The MusicXML is a concert-pitch working score. Check spelling, ties, percussion positions, rests and staff splits before printing. For PDF use an available notation editor and inspect pages. For long sessions render in sections with overlap and a common gain reference. Avoid independently normalizing adjoining cues.
 

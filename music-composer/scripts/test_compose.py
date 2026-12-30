@@ -66,6 +66,13 @@ def test_styles(folder):
         assert (folder / name / 'mix.wav').stat().st_size > 1000
 
 
+def test_reverb_choice():
+    source = STYLES['blues'][1]
+    assert 'reverb' not in compose(source)[0]
+    for choice in ('none', 'room', 'hall'):
+        assert compose(dict(source, reverb=choice))[0]['reverb'] == choice
+
+
 def test_patterns():
     slot = dict(start=0, end=4)
     onsets = lambda pattern, meter, end: [float(at) for at, _ in attacks(dict(slot, end=end), pattern, meter)]
@@ -140,6 +147,7 @@ def test_documented_examples():
 if __name__ == '__main__':
     with TemporaryDirectory(dir='.') as tmp:
         test_styles(Path(tmp))
+        test_reverb_choice()
         test_patterns()
         test_reduced_chords()
         test_rejections()

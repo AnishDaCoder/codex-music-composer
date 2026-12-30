@@ -23,6 +23,18 @@ Choose a foreground, a source of movement and a bass or tonal anchor when useful
 - For winds and brass write a singable breath arc. Keep single players monophonic and reserve extremes for short gestures. Check sounding versus written pitch. For voice try singing the vowels through the climax and leave consonant and breathing space.
 - For kit, hand drums and tuned percussion distinguish hands, accents and rebounds. Alternate strokes naturally. Close open hats on the pedal or next closed hit. For regional instruments verify range, ornaments and tuning with suitable sources. A GM substitute may miss essential bends or resonances.
 
+## Choose the reverb
+
+Decide for each piece instead of adding reverb by habit. Follow the user's request first, then the style, tempo and density. State the choice in the handoff.
+
+| Choice | Usually suits |
+|---|---|
+| none | Chiptune and retro game music, tight funk, hip-hop and electronic grooves, fast or dense parts, close and intimate solos, seamless loops, stems that will get reverb in a DAW |
+| room | Jazz combos, blues, folk, acoustic pop, rock bands, small chamber groups |
+| hall | Orchestral, choral and cinematic music, slow ambient pads, sparse solo piano or strings meant to sound spacious |
+
+These are starting points. A fast orchestral chase may need room, and a slow electronic piece may need hall. Mix within a piece by setting the reverb amount per track, such as 0 for a dry beat under a spacious pad. If notes blur or the lead sounds distant, lower the amounts or move from hall to room to none. If the piece sounds flat or disconnected, go the other way. When unsure, render both with --no-revision --no-mp3 and offer the user the comparison.
+
 ## Mix and revision
 
 Start with faders and register. Listen in mono for masking and cancellations. Adjust orchestration first, then use selective EQ and compression where needed. Place players in a coherent space with early reflections and shared reverb. Preserve transients, dynamic contrast and tails. For further processing keep dry stems and a separate wet return. Check integrated loudness and true peaks with FFmpeg ebur128=peak=true when available. Compare at matched levels. After any mix change check the delivered files again.

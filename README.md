@@ -1,6 +1,6 @@
 # Music Composer for Codex
 
-Compose original music across genres with editable MIDI, MusicXML, WAV stems and MP3 previews. A drafting script turns a chord plan into voiced chords, bass and form, ready for a melody. The local renderer shapes note timing and dynamics, checks register and chord movement, and reports potential mix problems. You can also analyze an existing stereo mix.
+Compose original music across genres with editable MIDI, MusicXML, WAV stems and MP3 previews. A drafting script turns a chord plan into voiced chords, bass and form, ready for a melody. The local renderer can add room or hall reverb, and one command downloads an optional, better instrument set. It shapes note timing and dynamics, checks register and chord movement, and reports potential mix problems. You can also analyze an existing stereo mix.
 
 ## Install from GitHub
 

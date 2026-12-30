@@ -6,6 +6,7 @@ from export import arrange
 from musicianship import validate
 from quality import review, score_review
 from schema import require
+from sounds import default_bank
 from synth import BANK, catalog, synthesize
 
 def render(d,out,bank,revise=True,mp3=True):
@@ -51,7 +52,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source',help='JSON path or list')
     parser.add_argument('output',nargs='?')
-    parser.add_argument('--bank',type=Path,default=BANK)
+    parser.add_argument('--bank',type=Path,default=default_bank())
     parser.add_argument('--no-revision',action='store_true')
     parser.add_argument('--no-mp3',action='store_true',help='skip the slow MP3 encode while iterating')
     a=parser.parse_args()

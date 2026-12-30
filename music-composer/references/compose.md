@@ -22,10 +22,10 @@ Use scripts/compose.py to turn a chord plan into a draft arrangement with voiced
  "bass":{"name":"Upright bass","program":32}}
 ```
 
-- bpm, key, form, sections and at least one of chords or bass are required. title, composer, meter, seed, tail and harmony_style work as in the arrangement contract.
+- bpm, key, form, sections and at least one of chords or bass are required. title, composer, meter, seed, tail, harmony_style and reverb work as in the arrangement contract, except that drafts use room reverb unless the sketch says otherwise.
 - harmony pairs are [Roman numeral, length in bars]. Each section must fill whole bars, and chords change on the eighth-note grid or the written beat unit if finer. In 7/8, split a bar as 4/7 and 3/7, written to six decimals. Write iiø7 for the usual minor-key ii chord, since iio7 is fully diminished.
 - dynamic is the written velocity from 20 to 110, default 72.
-- chords and bass take name, program and optional lane, db and pan. chords also takes role (chords or pad) and voices (3 or 4). Use 4 voices for seventh chords.
+- chords and bass take name, program and optional lane, db, pan and reverb. chords also takes role (chords or pad) and voices (3 or 4). Use 4 voices for seventh chords.
 
 | Part | Patterns (default sustain) |
 |---|---|

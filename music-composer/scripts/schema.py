@@ -116,7 +116,7 @@ TOP = {
     'meter': (meter, None), 'key': (key, None), 'fifths': (integer(-7, 7), None),
     'seed': (seed, None), 'tail': (number(0), None), 'lufs': (number(-70, 0), None),
     'harmony': ([row(('beat', number(0)), ('chord', numeral))], None),
-    'harmony_style': (choice(*HARMONY_STYLES), None),
+    'harmony_style': (choice(*HARMONY_STYLES), None), 'reverb': (choice('none', 'room', 'hall'), None),
     'tracks': (None, REQUIRED),
 }
 TRACK = {
@@ -124,7 +124,7 @@ TRACK = {
     'lane': (row(('low', pitch), ('high', pitch)), None), 'db': (number(), None),
     'pan': (integer(0, 127), None), 'gate': (number(above=0), None),
     'jitter': (number(5, 15), None), 'vary': (number(1, 5), None),
-    'solo': (flag, None), 'locked': (flag, None), 'ostinato': (flag, None),
+    'reverb': (number(0, 2), None), 'solo': (flag, None), 'locked': (flag, None), 'ostinato': (flag, None),
     'ghost_beats': ([number(0)], None),
     'ghost_notes': ([row(('beat', number(0)), ('MIDI key', integer(0, 127)))], None),
     'notes': ([row(('onset', number(0)), ('duration', number(above=0)), ('pitch', pitch),

@@ -39,17 +39,37 @@ def play(part,bank,frame,n):
     if not np.any(audio): raise ValueError('Silent part '+t['name'])
     return audio
 
-def synthesize(d,parts,out,bank):
-    """Write stems, mix.wav and mix.mp3. Return measured levels and warnings."""
+def write_wav(path,audio,subtype):
+    # Buffered Python writes avoid the many small writes libsndfile makes on its own.
+    with open(path,'wb') as f: sf.write(f,audio,RATE,format='WAV',subtype=subtype)
+
+def scale_stems(paths,gain):
+    # One at a time, since each stem of a long piece is tens of megabytes.
+    for path in paths:
+        stem=np.fromfile(path,np.float32).reshape(-1,2)
+        stem*=gain
+        write_wav(path,stem,'FLOAT')
+
+def encode(path,mix):
+    # Passing the path lets the encoder run without waiting for Python threads.
+    sf.write(path,mix,RATE)
+    return float(np.max(np.abs(sf.read(path,dtype='float32')[0])))
+
+def synthesize(d,parts,out,bank,pool,mp3=True):
+    """Write stems and mix.wav, and optionally encode mix.mp3 in the pool.
+
+    Return a function that waits for the pool and gives measured levels and warnings.
+    """
     frame=lambda tick: round(tick*RATE*mido.bpm2tempo(d['bpm'])/1e6/PPQ)
     n=frame(max(x[-1][-1][0] for x in parts))+round(d.get('tail',2)*RATE)
     mix=np.zeros((n,2),np.float32)
-    stems, warnings = [], []
+    stems=[]
     for j,part in enumerate(parts):
         audio=play(part,bank,frame,n)
         mix+=audio
         path=out/(f'{j+1:02}-'+re.sub(r'[^\w -]','_',part[0]['name'])[:60]+'.wav')
-        sf.write(path,audio,RATE,subtype='FLOAT')
+        # Raw samples hold the place of the stem until the mix gain is known.
+        audio.tofile(path)
         stems.append(path)
     meter=pyloudnorm.Meter(RATE)
     level=meter.integrated_loudness(mix)
@@ -57,13 +77,18 @@ def synthesize(d,parts,out,bank):
     gain=min(10**((d.get('lufs',-16)-level)/20),0.83/peak)
     if not math.isfinite(gain): raise ValueError('Check audio levels')
     mix*=gain
-    for path in stems:
-        stem=sf.read(path,dtype='float32')[0]*gain
-        sf.write(path,stem,RATE,subtype='FLOAT')
-    sf.write(out/'mix.wav',mix,RATE,subtype='PCM_24')
-    sf.write(out/'mix.mp3',mix,RATE)
-    if np.max(np.abs(mix[-2205:]))>.002: warnings.append('Check release tail')
-    if np.max(np.abs(sf.read(out/'mix.mp3',dtype='float32')[0]))>=1: warnings.append('MP3 peak overload')
-    levels=dict(seconds=n/RATE,bank=bank.name,peak_dbfs=20*math.log10(peak*gain),
-                lufs=float(meter.integrated_loudness(mix)))
-    return levels,warnings
+    mp3_peak=pool.submit(encode,out/'mix.mp3',mix) if mp3 else None
+    loudness=pool.submit(meter.integrated_loudness,mix)
+    scaled=pool.submit(scale_stems,stems,gain)
+    write_wav(out/'mix.wav',mix,'PCM_24')
+    tail=np.max(np.abs(mix[-2205:]))
+
+    def finish():
+        scaled.result()
+        warnings=[]
+        if tail>.002: warnings.append('Check release tail')
+        if mp3 and mp3_peak.result()>=1: warnings.append('MP3 peak overload')
+        levels=dict(seconds=n/RATE,bank=bank.name,peak_dbfs=20*math.log10(peak*gain),
+                    lufs=float(loudness.result()))
+        return levels,warnings
+    return finish

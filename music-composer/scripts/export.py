@@ -1,10 +1,17 @@
 """Write the performance MIDI and MusicXML score for an arrangement."""
 import random
+from copy import deepcopy
+from functools import lru_cache
 import mido, pretty_midi
 import music21 as m
 from musicianship import performance, expression
 
 PPQ = 960
+
+@lru_cache(maxsize=4096)
+def spelled_chord(keys):
+    """Spell a chord once. music21 tries every enharmonic combination, which is slow."""
+    return m.chord.Chord(keys)
 
 def arrange(d, out):
     rng = random.Random(d.get('seed', 31))
@@ -86,7 +93,7 @@ def arrange(d, out):
                     except m.exceptions21.Music21Exception: pass
                     hits.append(hit)
                 obj=hits[0] if len(hits)==1 else m.percussion.PercussionChord(hits)
-            else: obj=m.note.Note(ks[0]) if len(ks)==1 else m.chord.Chord(ks)
+            else: obj=m.note.Note(ks[0]) if len(ks)==1 else deepcopy(spelled_chord(tuple(ks)))
             obj.quarterLength=dur
             part.insert(b,obj)
         part.insert(0,m.clef.PercussionClef() if kit else m.clef.bestClef(part))

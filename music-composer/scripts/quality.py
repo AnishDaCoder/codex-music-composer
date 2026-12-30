@@ -1,5 +1,6 @@
 """Offline music review. Flags are listening prompts, not aesthetic scores."""
 import argparse, json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from copy import deepcopy
 import numpy as np
@@ -27,11 +28,11 @@ def features(x,sr):
     bands=[0,60,180,450,2000,6000,999999]
     bins=np.searchsorted(f,bands)
     frames=np.lib.stride_tricks.sliding_window_view(x,n,axis=0)[::hop]
-    powers=[]; spectra=[]
-    for j in range(0,len(frames),256):
+    def measure(j):
         p=np.mean(abs(np.fft.rfft(frames[j:j+256]*win,axis=-1))**2,axis=1)
-        powers.append(np.stack([p[:,a:b].sum(1) for a,b in zip(bins,bins[1:])],1))
-        spectra.append(np.sqrt(p[:,:min(320,p.shape[1])]))
+        return np.stack([p[:,a:b].sum(1) for a,b in zip(bins,bins[1:])],1),np.sqrt(p[:,:min(320,p.shape[1])])
+    with ThreadPoolExecutor() as pool:
+        powers,spectra=zip(*pool.map(measure,range(0,len(frames),256)))
     return np.vstack(powers),np.vstack(spectra)
 
 def pulse(spec,bpm=None):
@@ -87,8 +88,8 @@ def review(path,bpm=None,reference=None,seconds=None):
     x,s=load_audio(path)
     duration=len(x)/s
     flags=[]
-    pk=max(np.max(abs(signal.resample_poly(x[max(0,i-64):i+s+64],4,1,axis=0)))
-           for i in range(0,len(x),s))
+    def second_peak(i): return np.max(abs(signal.resample_poly(x[max(0,i-64):i+s+64],4,1,axis=0)))
+    with ThreadPoolExecutor() as pool: pk=max(pool.map(second_peak,range(0,len(x),s)))
     level=loud.Meter(s).integrated_loudness(x) if duration>=.41 else None
     if level is not None and not np.isfinite(level): level=None
     corr,mono=stereo(x)

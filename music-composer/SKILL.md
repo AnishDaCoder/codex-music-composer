@@ -22,7 +22,7 @@ Let the style determine rhythm and texture. A solo, a sparse ensemble or silence
 
 ## Write symbolic parts
 
-Before writing or revising any symbolic part, including code, MIDI, notation and DAW exports, read [symbolic rules](references/symbolic.md). They are mandatory for every newly composed part and cover humanization, register lanes, voice leading and functional harmony. Skip them for generated stereo audio and for reviews of an existing mix.
+Before writing or revising any symbolic part, including code, MIDI, notation and DAW exports, read [symbolic rules](references/symbolic.md). They are mandatory for every newly composed part and cover humanization, register lanes, voice leading and functional harmony. To draft voiced chords, bass and form from a chord plan, read [drafting accompaniment](references/compose.md), then write the melody and revise the draft. Skip the symbolic rules for generated stereo audio and for reviews of an existing mix.
 
 ## Review and deliver
 

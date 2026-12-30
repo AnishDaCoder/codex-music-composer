@@ -5,8 +5,20 @@ from functools import lru_cache
 import mido, pretty_midi
 import music21 as m
 from musicianship import performance, expression
+from playing import EXPRESSION, PEDAL, PPQ, Clock, Swing, pedal_events
 
-PPQ = 960
+def tempo_marks(d, part):
+    """Print the opening tempo, later changes and the swing feel above the first part."""
+    beat, bpm = 0, d['bpm']
+    part.insert(0,m.tempo.MetronomeMark(number=bpm))
+    if d.get('swing',.5)>.5:
+        part.insert(0,m.expressions.TextExpression('Swing 16ths' if d.get('swing_grid',8)==16 else 'Swing 8ths'))
+    end=max(row[0]+row[1] for t in d['tracks'] for row in t['notes'])
+    for at,target,*ramp in d.get('tempo',[]):
+        if ramp and target!=bpm and beat<end:
+            part.insert(beat,m.expressions.TextExpression('accel.' if target>bpm else 'rit.'))
+        if target!=bpm and at<end: part.insert(at,m.tempo.MetronomeMark(number=target))
+        beat,bpm=at,target
 
 @lru_cache(maxsize=4096)
 def spelled_chord(keys):
@@ -15,14 +27,16 @@ def spelled_chord(keys):
 
 def arrange(d, out):
     rng = random.Random(d.get('seed', 31))
-    bpm = d['bpm']
+    clock = Clock(d)
     num, den = map(int,d.get('meter','4/4').split('/'))
     bar = 4*num/den
     ticks = lambda b: round(PPQ*b)
     midi = mido.MidiFile(ticks_per_beat=PPQ)
     meta = midi.add_track()
-    meta.append(mido.MetaMessage('set_tempo',tempo=mido.bpm2tempo(bpm)))
+    meta.append(mido.MetaMessage('set_tempo',tempo=clock.tempos[0]))
     meta.append(mido.MetaMessage('time_signature',numerator=num,denominator=den))
+    for before,tick,tempo in zip(clock.ticks,clock.ticks[1:],clock.tempos[1:]):
+        meta.append(mido.MetaMessage('set_tempo',tempo=tempo,time=tick-before))
     score = m.stream.Score()
     score.metadata = m.metadata.Metadata()
     score.metadata.title = d.get('title','Study')
@@ -50,7 +64,9 @@ def arrange(d, out):
         part.partName = name
         part.insert(0,m.meter.TimeSignature(f'{num}/{den}'))
         part.insert(0,m.key.KeySignature(d.get('fifths',0)))
-        if j==0: part.insert(0,m.tempo.MetronomeMark(number=bpm))
+        if j==0: tempo_marks(d,part)
+        # A locked part keeps its written timing unless it asks for swing itself.
+        swing=Swing(t.get('swing',.5 if t.get('locked') else d.get('swing',.5)),d.get('swing_grid',8))
         offsets={}
         solo=t.get('solo',p in [56,57,58,60] or 64<=p<=79)
         last_solo=None
@@ -64,10 +80,10 @@ def arrange(d, out):
             if not kit and inst.highestNote and k>inst.highestNote.midi: warnings.append(f'{name} high note {k}')
             groups.setdefault((b,dur),[]).append(k)
             bars.setdefault(int(b/bar),[]).append((round(b%bar,4),k,dur))
-            offset,vel=performance(t,b,k,v,(shift or [0])[0],bar,bpm,rng,offsets,d.get('meter','4/4'))
-
-            start = max(0,ticks(b+offset))
-            end = start+max(1,ticks(dur*t.get('gate',1)))
+            offset,vel=performance(t,b,k,v,(shift or [0])[0],bar,clock.bpm_at(b),rng,offsets,d.get('meter','4/4'))
+            played,length=swing.note(b,dur)
+            start = max(0,ticks(played+offset))
+            end = start+max(1,ticks(length*t.get('gate',1)))
             if solo and last_solo and last_solo[0]>start and last_solo[3]<start:
                 last_solo[0]=start
             if k in last and last[k][0]>start:
@@ -99,14 +115,14 @@ def arrange(d, out):
         part.insert(0,m.clef.PercussionClef() if kit else m.clef.bestClef(part))
         score.insert(0,part)
         expression(t,events,PPQ)
+        events+=pedal_events(t,d,clock,swing)
         events.sort()
         prev=0
         for tick,v,k,_ in events:
-            if v==-1:
-                mt.append(mido.Message('control_change',channel=ch,control=11,value=k,time=tick-prev))
-                prev=tick
-                continue
-            mt.append(mido.Message('note_on' if v else 'note_off',channel=ch,note=k,velocity=v,time=tick-prev))
+            if v in (PEDAL,EXPRESSION):
+                message=mido.Message('control_change',channel=ch,control=64 if v==PEDAL else 11,value=k)
+            else: message=mido.Message('note_on' if v else 'note_off',channel=ch,note=k,velocity=v)
+            mt.append(message.copy(time=tick-prev))
             prev=tick
         parts.append((t,p,ch,pan,events))
     midi.save(out/'performance.mid')

@@ -24,6 +24,7 @@ SKETCH = {
     'bpm': (schema.number(4, 1000), schema.REQUIRED), 'meter': (schema.meter, None),
     'key': (schema.key, schema.REQUIRED), 'seed': (schema.seed, None), 'tail': (schema.number(0), None),
     'harmony_style': (schema.choice(*HARMONY_STYLES), None), 'reverb': schema.TOP['reverb'],
+    'tempo': schema.TOP['tempo'], 'swing': schema.TOP['swing'], 'swing_grid': schema.TOP['swing_grid'],
     'form': ([schema.name], schema.REQUIRED), 'sections': (None, schema.REQUIRED),
     'chords': (None, None), 'bass': (None, None),
 }
@@ -35,8 +36,10 @@ SECTION = {
 PART = {
     'name': (schema.name, schema.REQUIRED), 'program': (schema.integer(0, 127), schema.REQUIRED),
     'lane': schema.TRACK['lane'], 'db': schema.TRACK['db'], 'pan': schema.TRACK['pan'], 'reverb': schema.TRACK['reverb'],
+    'swing': schema.TRACK['swing'],
 }
-CHORD_PART = {**PART, 'role': (schema.choice('chords', 'pad'), None), 'voices': (schema.integer(3, 4), None)}
+CHORD_PART = {**PART, 'role': (schema.choice('chords', 'pad'), None), 'voices': (schema.integer(3, 4), None),
+              'pedal': schema.TRACK['pedal']}
 
 
 def check(sketch):
@@ -296,7 +299,8 @@ def compose(sketch):
         raise ValueError('\n'.join(f"{e['path']}: {e['message']}" for e in errors))
     meter = sketch.get('meter', '4/4')
     slots, sections = lay_out(sketch)
-    arrangement = {k: sketch[k] for k in ('title', 'composer', 'bpm', 'key', 'seed', 'tail', 'harmony_style', 'reverb')
+    arrangement = {k: sketch[k] for k in ('title', 'composer', 'bpm', 'key', 'seed', 'tail', 'harmony_style', 'reverb',
+                                          'tempo', 'swing', 'swing_grid')
                    if k in sketch}
     arrangement['meter'] = meter
     arrangement['harmony'] = [[plain(s['start']), s['figure']] for i, s in enumerate(slots)

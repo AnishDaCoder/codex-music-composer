@@ -1,8 +1,8 @@
 """Render performed parts to aligned stems and a leveled stereo mix."""
 import math, re
 import numpy as np
-import mido, pretty_midi, tinysoundfont, soundfile as sf, pyloudnorm
-from export import PPQ
+import pretty_midi, tinysoundfont, soundfile as sf, pyloudnorm
+from playing import EXPRESSION, PEDAL, PPQ, Clock
 from reverb import reverberate
 from sounds import BUNDLED as BANK, trims
 
@@ -26,6 +26,8 @@ def play(part,bank,frame,n,trim=0):
     s,i=sampler(bank)
     s.program_select(ch,i,0,p,ch==9)
     s.control_change(ch,10,pan)
+    # TinySoundFont has no sustain pedal, so released keys wait here until it lifts.
+    pedal, waiting = False, set()
     audio=np.zeros((n,2),np.float32)
     prev=0
     for tick,v,k,_ in events+[[None,0,0,0]]:
@@ -33,8 +35,18 @@ def play(part,bank,frame,n,trim=0):
         if pos>prev:
             audio[prev:pos]=np.frombuffer(s.generate_simple(pos-prev),np.float32).reshape(-1,2)
         if tick is None: break
-        if v==-1: s.control_change(ch,11,k)
-        elif v: s.noteon(ch,k,v)
+        if v==EXPRESSION: s.control_change(ch,11,k)
+        elif v==PEDAL:
+            pedal=k>=64
+            if not pedal:
+                for key in waiting: s.noteoff(ch,key)
+                waiting.clear()
+        elif v:
+            if k in waiting:
+                s.noteoff(ch,k)
+                waiting.discard(k)
+            s.noteon(ch,k,v)
+        elif pedal: waiting.add(k)
         else: s.noteoff(ch,k)
         prev=pos
     audio*=10**((t.get('db',0)+trim)/20)
@@ -62,7 +74,8 @@ def synthesize(d,parts,out,bank,pool,mp3=True):
 
     Return a function that waits for the pool and gives measured levels and warnings.
     """
-    frame=lambda tick: round(tick*RATE*mido.bpm2tempo(d['bpm'])/1e6/PPQ)
+    clock=Clock(d)
+    frame=lambda tick: round(clock.elapsed(tick)*RATE/1e6/PPQ)
     n=frame(max(x[-1][-1][0] for x in parts))+round(d.get('tail',2)*RATE)
     mix=np.zeros((n,2),np.float32)
     space=d.get('reverb','none')

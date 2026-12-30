@@ -35,5 +35,7 @@ jobs:
         run: python music-composer/scripts/test_compose.py
       - name: Sound tests
         run: python music-composer/scripts/test_sound.py
+      - name: Playing tests
+        run: python music-composer/scripts/test_playing.py
       - name: Reference exports
         run: python tests/test_reference.py

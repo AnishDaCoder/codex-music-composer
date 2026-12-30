@@ -22,7 +22,8 @@ def produce(d,out,bank,revise,mp3,lanes):
     with ThreadPoolExecutor() as pool:
         parts,warnings=arrange(d,out)
         finish=synthesize(d,parts,out,bank,pool,mp3)
-        reviewed=pool.submit(review,out/'mix.wav',d['bpm'])
+        # A changing tempo has no single grid to measure against.
+        reviewed=pool.submit(review,out/'mix.wav',None if d.get('tempo') else d['bpm'])
         findings,changes,alternative=score_review(d)
         revised=error=None
         if revise and changes:

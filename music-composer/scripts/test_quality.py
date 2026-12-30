@@ -46,6 +46,10 @@ def test(root):
     assert len(qa['proposed_edits'])==2 and not qa['comparison']['new_flags']
     assert not qa['comparison']['remaining'] and qa['comparison']['seconds_change']==0
     assert d['tracks'][0]['notes'][0][2]==54
+    render(d,root/'nomp3',BANK,mp3=False)
+    assert not list((root/'nomp3').rglob('*.mp3'))
+    for name in ('mix.wav','quality.json','performance.mid','candidate/mix.wav'):
+        assert (root/'nomp3'/name).read_bytes()==(root/'trial'/name).read_bytes(),name
     assert not (root/'trial/candidate/candidate').exists()
     d['tracks'][0]['notes'][0][1]=2
     assert any('overlap' in f for f in score_review(d)[0])
